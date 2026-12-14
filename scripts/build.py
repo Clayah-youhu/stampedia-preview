@@ -86,6 +86,24 @@ replace('<h3>Denomination × Country / Postal Region</h3>', '<h3>Stamp Denominat
 replace('<h3>Timeline</h3><div id="archiveTimeline">', '<h3>Major HK &amp; Global Philatelic Milestones (2000–2026)</h3><div id="archiveTimeline">')
 replace('aria-label="Stacked annual theme counts"', 'aria-label="Annual Stamp Issues by Theme (2000–2026)"')
 replace('aria-label="Dot plot of face values by country or postal region in approximate HKD"', 'aria-label="Stamp Denominations by Region (in Approx. HKD, Log Scale)"')
+# Reuse 72 tiles in the spatial gallery and load only the current field.
+replace('const N=Math.min(24,data.length),nodes=[];', 'const N=Math.min(72,data.length),nodes=[];let spare=0;')
+replace("n.loaded=false;n.ready=false;n.failed=false;n.b.hidden=true;", "n.loaded=false;n.ready=false;n.failed=false;n.retries=0;n.b.hidden=true;")
+replace("im.onerror=()=>{n.failed=true;n.b.hidden=true;dirty=true;start()};", """im.onerror=()=>{
+  if(im.getAttribute('src')!==n.d.front_thumb_url)return;
+  n.failed=true;n.b.hidden=true;
+  if(n.retries<2 && data.length>N){
+    const used=new Set(nodes.map(tile=>tile.index));
+    for(let j=0;j<data.length;j++){
+      const replacement=(offset+N+spare++)%data.length;
+      if(used.has(replacement))continue;
+      const tries=n.retries+1;
+      assign(n,replacement);n.retries=tries;break;
+    }
+  }
+  dirty=true;start();
+};""")
+replace("offset=(offset+7)%data.length;nodes.forEach", "offset=(offset+N)%data.length;spare=0;nodes.forEach")
 out=R/'_site';out.mkdir(exist_ok=True)
 (out/'index.html').write_text(s);(out/'.nojekyll').touch()
 print(f'{len(arc)} catalogue records; {normalized} URL paths repaired; {sum(1 for a in arc if a.get("catalog_picture"))} unique catalogue images eligible for gallery; {len(manual)} manual overrides; no API calls.')
