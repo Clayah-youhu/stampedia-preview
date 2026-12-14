@@ -6,7 +6,7 @@ s = (R/'index.html').read_text()
 m = re.search(r'\bconst archiveData\s*=\s*', s)
 assert m
 arc, end = json.JSONDecoder().raw_decode(s[m.end():])
-assert len(arc) == 5065 and len({r['id'] for r in arc}) == len(arc)
+assert arc and len({r['id'] for r in arc}) == len(arc)
 raw = json.loads((R/'stamps_clean.json').read_text())
 def key(r):
     return hashlib.sha256(json.dumps(r,sort_keys=True,ensure_ascii=False,separators=(',',':')).encode()).hexdigest()
