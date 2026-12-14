@@ -1,16 +1,28 @@
-# Stampedia — GitHub Pages deployment starter
+# Stampedia
 
-## Deployment
-1. Review rights to publish the database, embedded art and images. Create a repository or use the existing team repository. Upload the contents (including hidden `.github` folder) to `main`, using Git or GitHub Desktop. Do not upload the ZIP itself.
-2. Settings → Pages → Source → GitHub Actions. Actions → Build and deploy Stampedia → Run workflow.
-3. Open the deployment URL. Test login redirect settings in Supabase and all UI chapters.
-4. For future CAPI integration add `COLNECT_APP_ID` and `COLNECT_APP_SECRET` under Settings → Secrets and variables → Actions. Never commit credentials. The current workflow intentionally does not read them or call CAPI.
+An interactive stamp archive presented as a digital scrapbook. Explore the spatial gallery, browse and filter the Museum, or turn to Analytics for regional, thematic, and denomination comparisons.
 
-## Status
-The full 5,065-record data and original interface are retained. Daily Picks rotates locally each day. The existing 28 curated fallback specimens remain. The build adds approved cache entries to the shared Daily Picks and immersive gallery pool. `image_cache.json` starts empty; no image is claimed verified automatically. Museum and country pages are unchanged. The daily workflow rebuilds the website, but does not fetch new images until the API adapter is completed.
+## Run locally
 
-## Cache format
-Each approved entry: `{"record_key":"<SHA256>","image_url":"https://i.colnect.net/images/t/.../name.jpg","approved":true}`. Use the `key()` function in scripts/build.py to generate the fingerprint of the exact source record. Only approve after confirming image identity against the catalog and applicable rights. URL/picture ID deduplication is not visual hash verification. Prefer cached image bytes only if Colnect permits redistribution and storage; currently only approved URLs are embedded. Remote servers can still return incorrect content.
+Requires Python 3.12. From the project folder:
 
-## Before enabling the API
-Official help screenshot confirms Capi-Timestamp and Capi-Hash, HTTPS, no CORS; detailed authentication and endpoint pages were inaccessible. Existing team script and third-party library indicate HMAC-SHA256 over path + `>|<` + timestamp, HTTP/2, ordinary `list/cat/stamps/country/{cid}` and `item/cat/stamps/id/{ids}` routes. Confirm official schema, quota accounting, reset timezone, cache/image rights and original numeric catalog IDs. Existing `item_id` in cleaned data is a title, not numeric catalog ID; never assume response order equals request order. Do not copy the old fetch script: it contains a hardcoded credential; rotate it if it was shared. No secret is included in this package. Proposed budget: 30 normal requests per day shared with team, zero image search calls, reserve budget before each request with durable ledger and serialized runs; stop on quota errors, ambiguous matches or unexpected schema. Do not enable API workflow until validated. 
+```sh
+python3 scripts/build.py
+python3 -m http.server 8000 --directory _site
+```
+
+Open `http://localhost:8000/`. The build creates the web-ready page in `_site`.
+
+## Publish on GitHub Pages
+
+Push the project files to the `main` branch, then select **GitHub Actions** as the source in **Settings → Pages**. Use **Actions → Build and deploy Stampedia** to view the build or run it manually.
+
+## Project files
+
+- `index.html`: album layout, styles, interactions, and embedded archive records.
+- `stamps_clean.json`: source catalogue data.
+- `image_cache.json`: optional reviewed image overrides by record fingerprint.
+- `scripts/build.py`: prepares the site for publication.
+- `.github/workflows/pages.yml`: validates, builds, and deploys the site.
+
+The gallery loads 72 images per field. Catalogue thumbnails are served by Colnect; the build does not call the Colnect API. Denominations in Analytics use approximate fixed HKD conversion rates. The timeline is a curated selection, not a comprehensive event record.
