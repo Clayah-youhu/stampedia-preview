@@ -78,6 +78,14 @@ replace("host.querySelectorAll('button').forEach(b=>b.onclick=()=>document.getEl
   }else b.onclick=()=>document.getElementById('analytics-flag-tabs').dispatchEvent(new CustomEvent('analytics-country-select',{detail:{country:chosen.country}}));
 });
 if(chosen.catalog_picture)host.querySelector('small').textContent='Colnect image · Stampedia archive';""")
+# Rename the Analytics chart headings without changing figures or layout.
+replace('<h3>Annual records and theme trends</h3>', '<h3>Annual Stamp Issues by Theme (2000–2026)</h3>')
+replace('<small>THEME BREAKDOWN</small><div class="analytics-donut">', '<h3>Share of Catalogued Stamps by Theme</h3><div class="analytics-donut">')
+replace('<h3>Country / Postal Region × Class</h3>', '<h3>Stamp Counts by Region and Category (Theme, Emission &amp; Print)</h3>')
+replace('<h3>Denomination × Country / Postal Region</h3>', '<h3>Stamp Denominations by Region (in Approx. HKD, Log Scale)</h3>')
+replace('<h3>Timeline</h3><div id="archiveTimeline">', '<h3>Major HK &amp; Global Philatelic Milestones (2000–2026)</h3><div id="archiveTimeline">')
+replace('aria-label="Stacked annual theme counts"', 'aria-label="Annual Stamp Issues by Theme (2000–2026)"')
+replace('aria-label="Dot plot of face values by country or postal region in approximate HKD"', 'aria-label="Stamp Denominations by Region (in Approx. HKD, Log Scale)"')
 out=R/'_site';out.mkdir(exist_ok=True)
 (out/'index.html').write_text(s);(out/'.nojekyll').touch()
 print(f'{len(arc)} catalogue records; {normalized} URL paths repaired; {sum(1 for a in arc if a.get("catalog_picture"))} unique catalogue images eligible for gallery; {len(manual)} manual overrides; no API calls.')
